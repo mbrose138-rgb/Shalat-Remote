@@ -45,9 +45,9 @@ class Prefs(ctx: Context) {
     var holdRepeat by mutableStateOf(sp.getBoolean("hold_repeat", true)); private set
     var frames by mutableIntStateOf(sp.getInt("frames", 1)); private set
 
-    fun setHaptics(v: Boolean) { haptics = v; sp.edit().putBoolean("haptics", v).apply() }
-    fun setHoldRepeat(v: Boolean) { holdRepeat = v; sp.edit().putBoolean("hold_repeat", v).apply() }
-    fun setFrames(v: Int) { frames = v; sp.edit().putInt("frames", v).apply() }
+    fun updateHaptics(v: Boolean) { haptics = v; sp.edit().putBoolean("haptics", v).apply() }
+    fun updateHoldRepeat(v: Boolean) { holdRepeat = v; sp.edit().putBoolean("hold_repeat", v).apply() }
+    fun updateFrames(v: Int) { frames = v; sp.edit().putInt("frames", v).apply() }
 }
 
 class Remote(val ir: IrBlaster, val prefs: Prefs)
@@ -368,8 +368,8 @@ fun SettingsSheet(onDismiss: () -> Unit) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
             Text("Settings", fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(16.dp))
-            SettingSwitch("Vibrate on press", prefs.haptics, prefs::setHaptics)
-            SettingSwitch("Repeat while held (volume, channel, arrows)", prefs.holdRepeat, prefs::setHoldRepeat)
+            SettingSwitch("Vibrate on press", prefs.haptics, prefs::updateHaptics)
+            SettingSwitch("Repeat while held (volume, channel, arrows)", prefs.holdRepeat, prefs::updateHoldRepeat)
             Spacer(Modifier.height(8.dp))
             Text("Signal strength: frames per press", fontSize = 15.sp)
             Text("Raise this if the TV misses presses from across the room.", fontSize = 12.sp, color = Muted)
@@ -377,7 +377,7 @@ fun SettingsSheet(onDismiss: () -> Unit) {
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 (1..3).forEach { n ->
                     SegmentedButton(
-                        selected = prefs.frames == n, onClick = { prefs.setFrames(n) },
+                        selected = prefs.frames == n, onClick = { prefs.updateFrames(n) },
                         shape = SegmentedButtonDefaults.itemShape(n - 1, 3),
                     ) { Text("$n") }
                 }
