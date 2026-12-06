@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Shalat" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF101314</item>
+        <item name="android:statusBarColor">#FF101314</item>
+        <item name="android:navigationBarColor">#FF101314</item>
+    </style>
+</resources>
