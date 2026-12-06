@@ -307,6 +307,8 @@ fun NumbersPage() {
 
 @Composable
 fun MorePage() {
+    ServiceMenuSection()
+
     Section("Playback (USB Media Play)")
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
         RoundKey(Key.REWIND, Icons.Default.FastRewind, size = 56.dp)
@@ -335,6 +337,70 @@ fun MorePage() {
 
     Section("Colour keys")
     ColourRow()
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ServiceMenuSection() {
+    val remote = LocalRemote.current
+    val scope = rememberCoroutineScope()
+    var running by remember { mutableStateOf<String?>(null) }
+    var step by remember { mutableIntStateOf(0) }
+
+    Section("Service menu")
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF3A3220)),
+    ) {
+        Text(
+            "Point the phone at the TV and keep it still until the sequence finishes. Codes marked \"standby\" " +
+                "need the TV switched off with the remote first, not at the wall. If one doesn't work, try the next. " +
+                "Leave the menu with Power. Changing options you don't know can stop the TV working properly, " +
+                "so it's safest to only look.",
+            fontSize = 12.sp, color = Color(0xFFFDE293), modifier = Modifier.padding(12.dp),
+        )
+    }
+    Spacer(Modifier.height(12.dp))
+    serviceMenuSequences.forEach { seq ->
+        val busy = running == seq.title
+        Surface(
+            onClick = {
+                if (running == null) {
+                running = seq.title
+                scope.launch {
+                    try {
+                        seq.keys.forEachIndexed { i, k ->
+                            step = i + 1
+                            remote.ir.sendAndWait(k, remote.prefs.frames)
+                            if (i < seq.keys.lastIndex) delay(700)
+                        }
+                    } finally {
+                        running = null
+                        step = 0
+                    }
+                }
+                }
+            },
+            enabled = running == null || busy,
+            shape = RoundedCornerShape(20.dp),
+            color = if (busy) Color(0xFF2D3F5B) else Surface1,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+        ) {
+            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Engineering, null, tint = Blue)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(seq.title, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = OnSurface)
+                    Text(
+                        if (busy) "Sending ${seq.keys[step.coerceAtLeast(1) - 1].label} (${step}/${seq.keys.size})…" else seq.note,
+                        fontSize = 12.sp, color = Muted,
+                    )
+                }
+                if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                else Icon(Icons.Default.PlayArrow, "Send", tint = OnSurface)
+            }
+        }
+    }
 }
 
 @Composable
@@ -385,8 +451,14 @@ fun SettingsSheet(onDismiss: () -> Unit) {
             Spacer(Modifier.height(24.dp))
             HorizontalDivider(color = Surface2)
             Spacer(Modifier.height(16.dp))
-            Text("Shalat Remote 1.0 · RoseStudios", fontSize = 13.sp, color = Muted)
-            Text("What's new in 1.0", fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 8.dp))
+            Text("Shalat Remote 1.1 · RoseStudios", fontSize = 13.sp, color = Muted)
+            Text("What's new in 1.1", fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 8.dp))
+            Text(
+                "• Service menu buttons on the More page: three one-tap codes (Mute 1 8 2 Power, " +
+                    "Info Menu Mute Power, Info Factory)",
+                fontSize = 13.sp, color = Muted,
+            )
+            Text("1.0", fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 8.dp))
             Text(
                 "• First release for the Samsung UE40D5003BW (IR, Samsung32 protocol)\n" +
                     "• Main remote, number pad, playback and extra keys\n" +

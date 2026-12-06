@@ -9,6 +9,7 @@ The app checks this when it starts and shows "IR ready" or "No IR" in the top ba
 - Remote page: power, source, mute, menu, guide, tools, D-pad with OK, return, info, exit, volume and channel rockers, channel list, pre-channel, and the A/B/C/D colour keys
 - Numbers page: 0–9, TTX/Mix, Pre-Ch, and volume and channel keys
 - More page: USB Media Play transport keys, TV/HDMI/Media.P inputs, P.Size, P.Mode, subtitles, sleep, and separate power on and power off codes
+- Service menu (More page): one-tap sequences for Mute 1 8 2 Power, Info Menu Mute Power (both from standby) and Info + Factory (TV on)
 - Hold-to-repeat on volume, channel, arrows and seek keys; vibration on press; 1–3 frames per press for range
 
 ## Protocol

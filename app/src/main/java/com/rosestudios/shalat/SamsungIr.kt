@@ -93,9 +93,41 @@ enum class Key(val code: Int, val label: String) {
     PAUSE(0x4A, "Pause"),
     FAST_FORWARD(0x48, "Forward"),
     STOP(0x46, "Stop"),
-    RECORD(0x49, "Rec");
+    RECORD(0x49, "Rec"),
+
+    /** Key on Samsung's factory remote; not on the normal remote. */
+    FACTORY(0x3B, "Factory");
 
     /** Keys that keep firing while you hold them, like a real remote. */
     val repeats: Boolean
         get() = this in setOf(VOL_UP, VOL_DOWN, CH_UP, CH_DOWN, UP, DOWN, LEFT, RIGHT, REWIND, FAST_FORWARD)
 }
+
+/** A key sequence sent automatically, one key after another. */
+data class Sequence(
+    val title: String,
+    val keys: List<Key>,
+    val note: String,
+)
+
+/**
+ * Service-menu entry codes reported for the UE40D5003BW / 2011 D-series.
+ * Sources disagree, so each reported version gets its own button.
+ */
+val serviceMenuSequences = listOf(
+    Sequence(
+        "Mute · 1 · 8 · 2 · Power",
+        listOf(Key.MUTE, Key.N1, Key.N8, Key.N2, Key.POWER),
+        "Start with the TV in standby. Reported working on the UE40D5003.",
+    ),
+    Sequence(
+        "Info · Menu · Mute · Power",
+        listOf(Key.INFO, Key.MENU, Key.MUTE, Key.POWER),
+        "Start with the TV in standby. Code from Samsung's 2011 service manuals.",
+    ),
+    Sequence(
+        "Info · Factory",
+        listOf(Key.INFO, Key.FACTORY),
+        "Start with the TV on. Sends the factory remote's hidden Factory key.",
+    ),
+)
