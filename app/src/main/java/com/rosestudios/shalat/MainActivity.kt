@@ -308,6 +308,7 @@ fun NumbersPage() {
 @Composable
 fun MorePage() {
     ServiceMenuSection()
+    ServicePad()
 
     Section("Playback (USB Media Play)")
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -403,6 +404,69 @@ fun ServiceMenuSection() {
     }
 }
 
+/** Service-menu pad: every tap sends exactly one frame, never repeats. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ServicePad() {
+    val remote = LocalRemote.current
+    val view = LocalView.current
+    var last by remember { mutableStateOf("") }
+
+    @Composable
+    fun K(key: Key, modifier: Modifier, shape: Shape = RoundedCornerShape(16.dp), text: String = key.label) {
+        Surface(
+            onClick = {
+                if (remote.prefs.haptics) view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                remote.ir.send(key, 1)
+                last = text
+            },
+            shape = shape, color = Surface2, modifier = modifier,
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Text(text, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = OnSurface)
+            }
+        }
+    }
+
+    Section("Service menu controls")
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Surface1)) {
+        Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                "One signal per tap. Up/Down: move. Right or OK: open item. Left/Right: change value. " +
+                    "Menu: back. Power: leave and save.",
+                fontSize = 12.sp, color = Muted,
+            )
+            Spacer(Modifier.height(12.dp))
+            K(Key.UP, Modifier.size(width = 80.dp, height = 56.dp), text = "▲ Up")
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                K(Key.LEFT, Modifier.size(width = 80.dp, height = 56.dp), text = "◀ Left")
+                Spacer(Modifier.width(8.dp))
+                K(Key.OK, Modifier.size(64.dp), CircleShape, "OK")
+                Spacer(Modifier.width(8.dp))
+                K(Key.RIGHT, Modifier.size(width = 80.dp, height = 56.dp), text = "Right ▶")
+            }
+            Spacer(Modifier.height(8.dp))
+            K(Key.DOWN, Modifier.size(width = 80.dp, height = 56.dp), text = "▼ Down")
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                K(Key.MENU, Modifier.weight(1f).height(48.dp))
+                K(Key.SOURCE, Modifier.weight(1f).height(48.dp))
+                K(Key.INFO, Modifier.weight(1f).height(48.dp))
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                K(Key.MUTE, Modifier.weight(1f).height(48.dp))
+                K(Key.RETURN, Modifier.weight(1f).height(48.dp))
+                K(Key.POWER, Modifier.weight(1f).height(48.dp), text = "Power (exit)")
+            }
+            if (last.isNotEmpty()) {
+                Text("Sent: $last", fontSize = 12.sp, color = Muted, modifier = Modifier.padding(top = 8.dp))
+            }
+        }
+    }
+}
+
 @Composable
 fun Section(title: String) {
     Text(
@@ -451,8 +515,13 @@ fun SettingsSheet(onDismiss: () -> Unit) {
             Spacer(Modifier.height(24.dp))
             HorizontalDivider(color = Surface2)
             Spacer(Modifier.height(16.dp))
-            Text("Shalat Remote 1.1 · RoseStudios", fontSize = 13.sp, color = Muted)
-            Text("What's new in 1.1", fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 8.dp))
+            Text("Shalat Remote 1.2 · RoseStudios", fontSize = 13.sp, color = Muted)
+            Text("What's new in 1.2", fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 8.dp))
+            Text(
+                "• Service menu controls on the More page: one signal per tap, no hold-to-repeat",
+                fontSize = 13.sp, color = Muted,
+            )
+            Text("1.1", fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 8.dp))
             Text(
                 "• Service menu buttons on the More page: three one-tap codes (Mute 1 8 2 Power, " +
                     "Info Menu Mute Power, Info Factory)",
